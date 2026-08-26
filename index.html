@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>📐 각도 어림 마스터 | Angle Guess Challenge</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <!-- Background Glow FX -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <div class="app-wrapper">
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">📐</div>
+        <div class="brand-text">
+          <span class="brand-title">각도 어림 마스터</span>
+          <span class="brand-sub">Angle Guess Challenge</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="guideBtn" class="icon-btn" title="각도 어림 팁 & 도움말" aria-label="도움말">
+          <span>💡</span>
+          <span class="btn-tooltip">도움말</span>
+        </button>
+        <button id="hallOfFameBtn" class="icon-btn" title="명예의 전당 (최고 기록)" aria-label="기록">
+          <span>🏆</span>
+          <span class="btn-tooltip">기록</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="게임 설정" aria-label="설정">
+          <span>⚙️</span>
+          <span class="btn-tooltip">설정</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-btn" title="효과음 토글" aria-label="효과음">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-tooltip">소리</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MODE SELECTION BAR -->
+    <nav class="mode-nav" id="modeNav">
+      <button class="mode-tab active" data-mode="practice">
+        <span class="mode-icon">🎯</span>
+        <span class="mode-label">연습 모드</span>
+      </button>
+      <button class="mode-tab" data-mode="ten_rounds">
+        <span class="mode-icon">🔟</span>
+        <span class="mode-label">10문제 챌린지</span>
+      </button>
+      <button class="mode-tab" data-mode="time_attack">
+        <span class="mode-icon">⚡</span>
+        <span class="mode-label">60초 타임어택</span>
+      </button>
+      <button class="mode-tab" data-mode="survival">
+        <span class="mode-icon">❤️</span>
+        <span class="mode-label">서바이벌</span>
+      </button>
+    </nav>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="game-container">
+      
+      <!-- STATUS & HUD BAR -->
+      <section class="game-hud">
+        <!-- Dynamic HUD info based on mode -->
+        <div class="hud-item" id="hudRoundBox">
+          <span class="hud-label">진행</span>
+          <span class="hud-value" id="hudRound">#1</span>
+        </div>
+
+        <div class="hud-item" id="hudScoreBox">
+          <span class="hud-label">점수</span>
+          <span class="hud-value highlight" id="hudScore">0</span>
+        </div>
+
+        <div class="hud-item" id="hudStreakBox">
+          <span class="hud-label">연속</span>
+          <span class="hud-value" id="hudStreak">0 🔥</span>
+        </div>
+
+        <div class="hud-item" id="hudAvgErrorBox">
+          <span class="hud-label">평균 오차</span>
+          <span class="hud-value" id="hudAvgError">0.0°</span>
+        </div>
+
+        <!-- Time Attack Timer (Hidden in other modes) -->
+        <div class="hud-item hud-timer" id="hudTimerBox" style="display: none;">
+          <span class="hud-label">남은 시간</span>
+          <span class="hud-value timer-text" id="hudTimer">60s</span>
+          <div class="timer-bar-container">
+            <div class="timer-bar" id="timerBar"></div>
+          </div>
+        </div>
+
+        <!-- Survival Hearts (Hidden in other modes) -->
+        <div class="hud-item hud-hearts" id="hudHeartsBox" style="display: none;">
+          <span class="hud-label">라이프</span>
+          <div class="hearts-list" id="heartsList">
+            <span class="heart full">❤️</span>
+            <span class="heart full">❤️</span>
+            <span class="heart full">❤️</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CANVAS VIEWPORT -->
+      <section class="canvas-card">
+        <!-- Floating Canvas Tools & Badges -->
+        <div class="canvas-top-bar">
+          <div class="angle-type-badge" id="angleTypeBadge">
+            <span class="badge-dot"></span>
+            <span id="angleTypeName">각도를 맞춰보세요</span>
+          </div>
+
+          <div class="canvas-tools">
+            <button id="hint90Btn" class="tool-btn" title="90° 직각 보조선 힌트 (단축키: H)">
+              <span>📐 90° 힌트</span>
+            </button>
+            <button id="protractorBtn" class="tool-btn" title="각도기 대보기 (단축키: P)">
+              <span>🧭 각도기</span>
+            </button>
+            <button id="rotationToggleBtn" class="tool-btn" title="기준선 회전 방식 변경">
+              <span id="rotationBtnText">🔄 수평 기준</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Area -->
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="angleCanvas"></canvas>
+          <div class="canvas-watermark">Angle Guess Master</div>
+        </div>
+
+        <!-- Floating Result Banner on Canvas -->
+        <div class="canvas-feedback-overlay" id="feedbackOverlay">
+          <div class="feedback-badge" id="feedbackBadge">PERFECT!</div>
+          <div class="feedback-details">
+            <div class="fb-stat">
+              <span class="fb-label">내 답:</span>
+              <span class="fb-val user-val" id="fbUserVal">45°</span>
+            </div>
+            <div class="fb-stat">
+              <span class="fb-label">실제:</span>
+              <span class="fb-val actual-val" id="fbActualVal">45°</span>
+            </div>
+            <div class="fb-stat">
+              <span class="fb-label">오차:</span>
+              <span class="fb-val error-val" id="fbErrorVal">0°</span>
+            </div>
+            <div class="fb-stat">
+              <span class="fb-label">획득:</span>
+              <span class="fb-val pts-val" id="fbPtsVal">+100</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE CONTROL PANEL -->
+      <section class="controls-card">
+        
+        <!-- Input & Submit Row -->
+        <div class="input-container" id="inputContainer">
+          <form id="guessForm" class="guess-form" onsubmit="return false;">
+            <div class="input-box-wrapper">
+              <label for="angleInput" class="input-label">어림한 각도 입력</label>
+              <div class="input-field-group">
+                <input 
+                  type="number" 
+                  id="angleInput" 
+                  class="angle-input" 
+                  placeholder="예: 60" 
+                  min="0" 
+                  max="360" 
+                  step="1"
+                  autocomplete="off"
+                  inputmode="numeric"
+                  autofocus
+                >
+                <span class="input-unit">°</span>
+                <button type="button" id="clearInputBtn" class="clear-input-btn" title="지우기">✕</button>
+              </div>
+            </div>
+
+            <div class="action-btn-group">
+              <button type="submit" id="submitBtn" class="btn-primary main-action-btn">
+                <span class="btn-icon">✓</span>
+                <span class="btn-text">정답 제출 <kbd class="kbd-hint">Enter</kbd></span>
+              </button>
+              <button type="button" id="nextBtn" class="btn-accent main-action-btn" style="display: none;">
+                <span class="btn-text">다음 문제 <kbd class="kbd-hint">Space / Enter</kbd></span>
+                <span class="btn-icon">➔</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Quick Degree Estimator Helpers -->
+        <div class="quick-helpers">
+          <span class="helper-title">참고 각도:</span>
+          <button class="quick-deg-btn" data-deg="30">30°</button>
+          <button class="quick-deg-btn" data-deg="45">45°</button>
+          <button class="quick-deg-btn" data-deg="60">60°</button>
+          <button class="quick-deg-btn" data-deg="90">90°</button>
+          <button class="quick-deg-btn" data-deg="120">120°</button>
+          <button class="quick-deg-btn" data-deg="135">135°</button>
+          <button class="quick-deg-btn" data-deg="150">150°</button>
+          <button class="quick-deg-btn" data-deg="180">180°</button>
+          <button id="toggleNumpadBtn" class="keypad-toggle-btn">
+            <span>📱 키패드</span>
+          </button>
+        </div>
+
+        <!-- On-Screen Virtual Keypad (Touch / Mobile) -->
+        <div class="virtual-keypad" id="virtualKeypad">
+          <div class="keypad-grid">
+            <button class="key-btn" data-key="1">1</button>
+            <button class="key-btn" data-key="2">2</button>
+            <button class="key-btn" data-key="3">3</button>
+            <button class="key-btn" data-key="4">4</button>
+            <button class="key-btn" data-key="5">5</button>
+            <button class="key-btn" data-key="6">6</button>
+            <button class="key-btn" data-key="7">7</button>
+            <button class="key-btn" data-key="8">8</button>
+            <button class="key-btn" data-key="9">9</button>
+            <button class="key-btn key-action" data-key="backspace">⌫</button>
+            <button class="key-btn" data-key="0">0</button>
+            <button class="key-btn key-submit" data-key="submit">확인</button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- FOOTER / SHORTCUT BAR -->
+    <footer class="app-footer">
+      <div class="shortcuts-guide">
+        <span>⌨️ 단축키: <kbd>Enter</kbd> 제출/다음 | <kbd>Space</kbd> 다음문제 | <kbd>P</kbd> 각도기 | <kbd>H</kbd> 90° 힌트 | <kbd>R</kbd> 재시작</span>
+      </div>
+      <div class="copyright">
+        <span>Angle Guess Master • 각도 어림 트레이닝</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. SUMMARY / GAME OVER MODAL -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal-card result-modal-card">
+      <div class="modal-header">
+        <div class="result-badge" id="resultRankBadge">S 랭크</div>
+        <h2 class="modal-title" id="resultTitle">챌린지 완료!</h2>
+        <p class="modal-subtitle" id="resultSubtitle">뛰어난 공간 지각력과 각도 감각을 보여주셨습니다.</p>
+      </div>
+
+      <div class="modal-body">
+        <!-- Result Highlight Stats -->
+        <div class="result-stats-grid">
+          <div class="result-stat-box">
+            <span class="stat-icon">🏆</span>
+            <span class="stat-label">최종 점수</span>
+            <span class="stat-val" id="resTotalScore">950</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-icon">🎯</span>
+            <span class="stat-label">평균 오차</span>
+            <span class="stat-val" id="resAvgError">2.4°</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-icon">🌟</span>
+            <span class="stat-label">최대 콤보</span>
+            <span class="stat-val" id="resMaxStreak">8회</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-icon">✨</span>
+            <span class="stat-label">완벽 적중 (0°)</span>
+            <span class="stat-val" id="resPerfectCount">3회</span>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown List -->
+        <div class="rounds-history-section">
+          <h3 class="history-title">문제별 상세 기록</h3>
+          <div class="rounds-history-list" id="roundsHistoryList">
+            <!-- Dynamic round rows -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="modalPlayAgainBtn" class="btn-primary modal-btn">
+          <span>🔄 다시 도전하기</span>
+        </button>
+        <button id="modalChangeModeBtn" class="btn-secondary modal-btn">
+          <span>📋 모드 변경</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ 게임 설정</h2>
+        <button class="modal-close-btn" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="modal-body settings-body">
+        <!-- Angle Range Setting -->
+        <div class="setting-item">
+          <label class="setting-title">각도 출제 범위</label>
+          <div class="setting-pills" id="angleRangePills">
+            <button class="pill-btn active" data-range="0-180">0° ~ 180° (초등/기본)</button>
+            <button class="pill-btn" data-range="0-360">0° ~ 360° (전체 각도)</button>
+            <button class="pill-btn" data-range="0-90">0° ~ 90° (예각 전용)</button>
+            <button class="pill-btn" data-range="90-180">90° ~ 180° (둔각 전용)</button>
+          </div>
+        </div>
+
+        <!-- Base Rotation Setting -->
+        <div class="setting-item">
+          <label class="setting-title">기준선(밑변) 방향</label>
+          <div class="setting-pills" id="baseRotationPills">
+            <button class="pill-btn active" data-rot="fixed">수평 고정 (쉬움)</button>
+            <button class="pill-btn" data-rot="random">무작위 회전 (실전)</button>
+          </div>
+          <p class="setting-desc">무작위 회전을 켜면 각도가 비스듬히 기울어져 나와 진짜 공간 지각력을 기를 수 있습니다.</p>
+        </div>
+
+        <!-- Sound Toggle Setting -->
+        <div class="setting-item">
+          <label class="setting-title">사운드 효과</label>
+          <div class="setting-pills" id="soundSettingPills">
+            <button class="pill-btn active" data-sound="on">🔊 켜기</button>
+            <button class="pill-btn" data-sound="off">🔇 끄기</button>
+          </div>
+        </div>
+
+        <!-- Theme Setting -->
+        <div class="setting-item">
+          <label class="setting-title">화면 테마</label>
+          <div class="setting-pills" id="themePills">
+            <button class="pill-btn active" data-theme="dark">🌙 다크 모드</button>
+            <button class="pill-btn" data-theme="light">☀️ 라이트 모드</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary modal-btn" data-close="settingsModal">
+          <span>확인 완료</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GUIDE & TIPS MODAL -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">💡 각도 어림의 비결 & 가이드</h2>
+        <button class="modal-close-btn" data-close="guideModal">✕</button>
+      </div>
+
+      <div class="modal-body guide-body">
+        <div class="guide-card">
+          <h4>🌟 1. 기준 각도를 먼저 떠올리세요!</h4>
+          <ul>
+            <li><strong>90° (직각)</strong>: L자 모양(정사각형의 한 모서리)을 머릿속에 그립니다.</li>
+            <li><strong>45° (절반)</strong>: 90° 직각을 정확히 반으로 나눈 각도입니다.</li>
+            <li><strong>30° / 60° (3등분)</strong>: 직각(90°)을 3등분하면 30°, 60°가 됩니다.</li>
+            <li><strong>180° (평각)</strong>: 완벽한 일직선(반원)입니다.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <h4>🎯 2. 단계별 어림 방법</h4>
+          <ol>
+            <li>먼저 90°보다 작은지(예각), 큰지(둔각) 확인합니다.</li>
+            <li>45°보다 큰지 작은지 비교합니다.</li>
+            <li>가까운 기준각(30°, 45°, 60°, 90°, 120°, 135°, 150°)에서 얼마나 더 벌어졌는지 좁아졌는지를 가감합니다.</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h4>🧭 3. 보조 도구 활용</h4>
+          <p>어려울 땐 상단의 <strong>[90° 힌트]</strong> 버튼이나 <strong>[각도기]</strong> 버튼을 켜서 눈금과 비교해 볼 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary modal-btn" data-close="guideModal">
+          <span>알겠습니다!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. HALL OF FAME MODAL -->
+  <div class="modal-backdrop" id="hallOfFameModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🏆 명예의 전당 (최고 기록)</h2>
+        <button class="modal-close-btn" data-close="hallOfFameModal">✕</button>
+      </div>
+
+      <div class="modal-body records-body">
+        <div class="records-grid">
+          <div class="record-box">
+            <span class="rec-icon">🔟</span>
+            <div class="rec-info">
+              <span class="rec-title">10문제 챌린지 최고점</span>
+              <span class="rec-score" id="recTenScore">-</span>
+              <span class="rec-sub" id="recTenDetail">최소 평균 오차: -</span>
+            </div>
+          </div>
+
+          <div class="record-box">
+            <span class="rec-icon">⚡</span>
+            <div class="rec-info">
+              <span class="rec-title">60초 타임어택 최고점</span>
+              <span class="rec-score" id="recTimeScore">-</span>
+              <span class="rec-sub" id="recTimeDetail">해결 문제 수: -</span>
+            </div>
+          </div>
+
+          <div class="record-box">
+            <span class="rec-icon">❤️</span>
+            <div class="rec-info">
+              <span class="rec-title">서바이벌 최고 기록</span>
+              <span class="rec-score" id="recSurvScore">-</span>
+              <span class="rec-sub" id="recSurvDetail">최대 생존 라운드: -</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetRecordsBtn" class="btn-secondary modal-btn">
+          <span>기록 초기화</span>
+        </button>
+        <button class="btn-primary modal-btn" data-close="hallOfFameModal">
+          <span>닫기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
